@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEAD-STALKER – Stalk What you NEED</title>
+  <style>
+    :root {
+      --primary: #f14902;
+      --bg: #f6e7d8;
+      --dark: #1c191a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+    }
+
+    .img-fallback {
+      background: #f6e7d8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #1c191a;
+      height: 160px;
+    }
+
+    h1, h2, h3 { margin: 0; }
+
+    .container { max-width: 1200px; margin: auto; padding: 24px; }
+
+    .hero { text-align: center; padding: 40px 20px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover { transform: translateY(-4px); }
+
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+    }
+
+    .card-body { padding: 14px; }
+
+    .price { font-weight: bold; }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .hidden { display: none; }
+
+    .product-page {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    .product-page img {
+      width: 100%;
+      border-radius: 16px;
+    }
+
+    footer {
+      background: #fff;
+      text-align: center;
+      padding: 16px;
+      margin-top: 40px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .product-page { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<header class="header">
+  <div class="header-left">
+    <img src="logo.jpg" alt="CampusClear Logo" class="logo" alt="CampusClear Logo" 
+    style="height:100px;margin-bottom:25px;"/>
+    <!-- <span class="brand-name">CampusClear</span> -->
+  </div>
+</header>
+  <div class="hero">
+   
+    <h1 style="font-size:56px;font-weight:900;letter-spacing:-1px;">DEAD-STALKER</h1>
+    <h2>Stalk What you NEED</h2>
+    <p>Everything a student needs for college & PG life — at student prices.</p>
+  </div>
+
+  <div class="container" style="margin-bottom:40px;">
+    <h2 style="text-align:center;margin-bottom:12px">🎒 Student Starter Bundles</h2>
+    <p style="text-align:center;margin-bottom:24px">Perfect kits for students moving into a PG or starting college</p>
+    <div class="grid" id="bundleGrid"></div>
+  </div>
+
+  <div id="store" class="container">
+    <h2 style="text-align:center; margin-bottom:20px">Student Essentials Store</h2>
+    <div id="productGrid" class="grid"></div>
+  </div>
+
+  <div id="productPage" class="container hidden">
+    <button class="btn btn-outline" onclick="backToStore()">← Back to store</button>
+    <div class="product-page" style="margin-top:20px">
+      <img id="pImage" onerror="this.outerHTML='<div class=img-fallback style=height:300px>Image unavailable</div>'" />
+      <div>
+        <h2 id="pName"></h2>
+        <p id="pCategory"></p>
+        <p style="text-decoration:line-through" id="pMrp"></p>
+        <p class="price" id="pPrice"></p>
+        <p id="pDesc"></p>
+        <button class="btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>Cart Summary</h2>
+    <ul id="cartList"></ul>
+    <p id="cartTotal"></p>
+    <button class="btn" onclick="openCheckout()">Proceed to Checkout</button>
+  </div>
+
+  <div id="checkout" class="container hidden" style="max-width:600px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.15);">
+    <h2 style="margin-bottom:16px">Checkout</h2>
+    <label>Full Name</label><br/>
+    <input id="cName" style="width:100%;padding:10px;margin-bottom:12px" placeholder="Student Name" />
+
+    <label>Mobile Number</label><br/>
+    <input id="cPhone" style="width:100%;padding:10px;margin-bottom:12px" placeholder="10-digit mobile number" />
+
+    <label>Delivery Address</label><br/>
+    <textarea id="cAddress" style="width:100%;padding:10px;margin-bottom:12px" placeholder="PG / Hostel / Home address"></textarea>
+
+    <label>Payment Method</label><br/>
+    <div style="margin-bottom:16px">
+      <input type="radio" name="pay" checked /> UPI (Google Pay / PhonePe / Paytm)<br/>
+      <input type="radio" name="pay" /> Cash on Delivery
+    </div>
+
+    <button class="btn" onclick="placeOrder()">Place Order</button>
+    <button class="btn btn-outline" style="margin-left:10px" onclick="closeCheckout()">Cancel</button>
+  </div>
+
+  <div id="success" class="container hidden" style="text-align:center">
+    <h2>🎉 Order Placed Successfully!</h2>
+    <p>Your order will be delivered in 3–5 working days.</p>
+    <button class="btn" onclick="location.reload()">Continue Shopping</button>
+  </div>
+
+  <footer>© 2026 DEAD-STALKER · India</footer>
+
+<script>
+  const bundles = [
+    { id:101, name:"PG Starter Kit", price:2499, items:"Bedsheet, Pillow, Laundry Basket, Kettle", image:"https://images.unsplash.com/photo-1586105251261-72a756497a11?auto=format&fit=crop&w=800", description:"Everything you need on day one in a PG." },
+    { id:102, name:"Study Essentials Kit", price:1999, items:"Study Lamp, Extension Board, Headphones", image:"img1.jpg", description:"Focused study setup for students." },
+    { id:103, name:"Daily College Kit", price:1499, items:"Backpack, Lunch Box, Water Bottle", image:"https://m.media-amazon.com/images/I/81TzkCjDniL._AC_UF1000,1000_QL80_.jpg", description:"Daily essentials for campus life." }
+  ];
+
+  const products = [
+    { id:1, name:"Electric Kettle", price:1199, mrp:2999, category:"PG Kitchen", image:"https://shop.globalbees.com/cdn/shop/files/a0ievcitbfsffzs5svib.jpg?v=1739593325", description:"Perfect for maggi, tea, and instant meals." },
+    { id:2, name:"Laundry Basket", price:349, mrp:899, category:"PG Essentials", image:"https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800", description:"Foldable laundry basket for small rooms." },
+    { id:3, name:"Study Table Lamp", price:699, mrp:1999, category:"Study Essentials", image:"https://img.drz.lazcdn.com/static/bd/p/deab1a68a48d60f5bf1a11fa5b02dc79.jpg_720x720q80.jpg", description:"LED lamp with eye protection." },
+    { id:4, name:"College Backpack", price:999, mrp:2499, category:"Accessories", image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800", description:"Spacious backpack for books and laptop." },
+    { id:5, name:"Extension Board with USB", price:599, mrp:1499, category:"Electronics", image:"https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=800", description:"Essential power solution for PG rooms." },
+    { id:6, name:"Memory Foam Pillow", price:699, mrp:1799, category:"PG Essentials", image:"https://images.unsplash.com/photo-1578898887932-dce23a595ad4?auto=format&fit=crop&w=800", description:"Comfortable pillow for better sleep during exams." },
+    { id:7, name:"Single Bed Bedsheet Set", price:499, mrp:1299, category:"PG Essentials", image:"https://images.unsplash.com/photo-1586105251261-72a756497a11?auto=format&fit=crop&w=800", description:"Soft cotton bedsheet set ideal for PG rooms." },
+    { id:8, name:"Steel Water Bottle", price:399, mrp:999, category:"Daily Use", image:"https://www.milton.in/cdn/shop/files/71I6_Uop7sL._SL1500.jpg?v=1736933342&width=1500", description:"Eco-friendly bottle for daily hydration." },
+    { id:9, name:"Lunch Box with Insulation", price:399, mrp:999, category:"Daily Use", image:"https://www.jiomart.com/images/product/original/rvc2xmt3tu/wiaa-stainless-steel-corporate-lunch-box-with-2-leak-proof-containers-and-soft-insulation-washable-cover-300-ml-steel-lid-leak-proof-2-compartment-tiffin-box-for-office-and-school-product-images-orvc2xmt3tu-p609483565-3-202407091700.jpg?im=Resize=(420,420)", description:"Keeps food warm for long college days." },
+    { id:10, name:"Noise Cancelling Headphones", price:1999, mrp:5999, category:"Electronics", image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800", description:"Study peacefully even in noisy PGs." },
+    { id:11, name:"Desk Study Organizer", price:349, mrp:999, category:"Study Essentials", image:"https://m.media-amazon.com/images/I/71gpKP48DqL._AC_UF1000,1000_QL80_.jpg", description:"Keeps stationery and desk items organized." },
+    { id:12, name:"Foldable Clothes Drying Stand", price:1499, mrp:3999, category:"PG Essentials", image:"https://media-uk.landmarkshops.in/cdn-cgi/image/h=550,w=550,q=85,fit=cover/homecentre/1000012740660-1000012740659_01-2100.jpg", description:"Perfect for drying clothes inside PG rooms." }
+  ];
+
+  let selected = null;
+  let cart = [];
+
+  const grid = document.getElementById('productGrid');
+  const bundleGrid = document.getElementById('bundleGrid');
+
+  bundles.forEach(b => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <img src="${b.image}" onerror="this.outerHTML='<div class=img-fallback>Image unavailable</div>'">
+      <div class="card-body">
+        <h3>${b.name}</h3>
+        <p>${b.items}</p>
+        <p class="price">₹${b.price}</p>
+        <button class="btn" onclick="addBundle(${b.id})">Add Bundle</button>
+      </div>`;
+    bundleGrid.appendChild(div);
+  });
+
+  products.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <img src="${p.image}" onerror="this.outerHTML='<div class=img-fallback>Image unavailable</div>'">
+      <div class="card-body">
+        <h3>${p.name}</h3>
+        <p>${p.category}</p>
+        <p class="price">₹${p.price}</p>
+      </div>`;
+    div.onclick = () => openProduct(p);
+    grid.appendChild(div);
+  });
+
+  function openProduct(p) {
+    selected = p;
+    document.getElementById('store').classList.add('hidden');
+    document.getElementById('productPage').classList.remove('hidden');
+    document.getElementById('pImage').src = p.image;
+    document.getElementById('pName').innerText = p.name;
+    document.getElementById('pCategory').innerText = p.category;
+    document.getElementById('pMrp').innerText = '₹' + p.mrp;
+    document.getElementById('pPrice').innerText = '₹' + p.price;
+    document.getElementById('pDesc').innerText = p.description;
+  }
+
+  function backToStore() {
+    document.getElementById('productPage').classList.add('hidden');
+    document.getElementById('store').classList.remove('hidden');
+  }
+
+  function addToCart() {
+    cart.push(selected);
+    renderCart();
+  }
+
+  function renderCart() {
+    const list = document.getElementById('cartList');
+    const totalEl = document.getElementById('cartTotal');
+    list.innerHTML = '';
+    let total = 0;
+    cart.forEach(i => {
+      total += i.price;
+      const li = document.createElement('li');
+      li.textContent = `${i.name} - ₹${i.price}`;
+      list.appendChild(li);
+    });
+    totalEl.innerText = 'Total: ₹' + total;
+  }
+
+  function openCheckout() {
+    if(cart.length === 0){ alert('Cart is empty'); return; }
+    document.getElementById('checkout').classList.remove('hidden');
+    window.scrollTo(0, document.body.scrollHeight);
+  }
+
+  function closeCheckout() {
+    document.getElementById('checkout').classList.add('hidden');
+  }
+
+  function placeOrder() {
+    const name = document.getElementById('cName').value;
+    const phone = document.getElementById('cPhone').value;
+    const address = document.getElementById('cAddress').value;
+    if(!name || !phone || !address){ alert('Please fill all details'); return; }
+    document.getElementById('checkout').classList.add('hidden');
+    document.getElementById('success').classList.remove('hidden');
+    cart = [];
+  }
+
+  function addBundle(id){
+    const b = bundles.find(x => x.id === id);
+    if(b){ cart.push({name:b.name, price:b.price}); renderCart(); }
+  }
+</script>
+
+</body>
+</html>
